@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curves you can test — driver model demo</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+  :root { --ink:#1f2328; --muted:#5b636d; --line:#d7dbe0; --bg:#ffffff; --panel:#f6f8fa;
+          --accent:#1b9e77; --test:#d95f02; --b2:#7570b3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); line-height:1.45; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; }
+  body.embed main { padding: 14px 14px 10px; }
+  body.embed h1, body.embed .lede { display: none; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 18px; max-width: 900px; }
+  .wrap { display:grid; grid-template-columns: 270px 1fr; gap: 20px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  .controls { background: var(--panel); border:1px solid var(--line); border-radius: 8px; padding: 14px; align-self:start; }
+  .ctl { margin-bottom: 14px; }
+  .ctl label { display:flex; justify-content:space-between; font-size: .88rem; font-weight: 600; }
+  .ctl label span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { width: 100%; }
+  .seg { display:flex; gap:4px; margin-top:4px; }
+  .seg button { flex:1; border:1px solid var(--line); background:#fff; padding:5px 0; border-radius:5px; cursor:pointer; font-size:.82rem; }
+  .seg button.on { background: var(--ink); color:#fff; border-color: var(--ink); }
+  .run { width:100%; padding:8px; border-radius:6px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; font-weight:600; }
+  .stats { display:grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { border:1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .stat .v { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: .74rem; color: var(--muted); }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  figure { margin:0; border:1px solid var(--line); border-radius:8px; padding: 8px; }
+  figcaption { font-size: .78rem; color: var(--muted); padding: 2px 4px 0; }
+  canvas { width: 100%; height: 260px; display:block; }
+  .note { font-size: .8rem; color: var(--muted); margin-top: 16px; }
+  .note b { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Curves you can test</h1>
+  <p class="lede">A clothoid–arc–clothoid road (as in OpenDRIVE), driven by a two-point visual steering model with
+    curve-speed choice from a lateral-acceleration limit. The speed model was calibrated on 108 Dutch freeway curves
+    and tested once on 45 held-out curves. Change the geometry and the simulated drivers re-run in your browser.</p>
+  <div class="wrap">
+    <div class="controls">
+      <div class="ctl"><label>Radius <span id="vR"></span></label><input id="R" type="range" min="0" max="1000" value="520"></div>
+      <div class="ctl"><label>Clothoid A/R <span id="vA"></span></label><input id="A" type="range" min="0" max="100" value="35"></div>
+      <div class="ctl"><label>Lane width <span id="vW"></span></label><input id="W" type="range" min="250" max="375" value="325" step="5"></div>
+      <div class="ctl"><label>Superelevation <span id="vE"></span></label><input id="E" type="range" min="0" max="7" value="0" step="0.5"></div>
+      <div class="ctl"><label>Curve direction</label>
+        <div class="seg" id="dir"><button data-v="1" class="on">Left</button><button data-v="-1">Right</button></div></div>
+      <div class="ctl"><label>Straight-road SDLP</label>
+        <div class="seg" id="noise"><button data-v="0.15">0.15 m</button><button data-v="0.2" class="on">0.20 m</button><button data-v="0.25">0.25 m</button></div></div>
+      <div class="ctl"><label>Drivers</label>
+        <div class="seg" id="nd"><button data-v="10">10</button><button data-v="25" class="on">25</button><button data-v="50">50</button></div></div>
+      <button class="run" id="rerun">Re-run (new noise)</button>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="sV85">–</div><div class="k">Model V85, minimum speed (km/h)</div></div>
+        <div class="stat"><div class="v" id="sSD">–</div><div class="k">Between-driver lateral SD on arc (m)</div></div>
+        <div class="stat"><div class="v" id="sCut">–</div><div class="k">Mean offset toward inside (m)</div></div>
+        <div class="stat"><div class="v" id="sOut">–</div><div class="k">Time beyond lane margin</div></div>
+        <div class="stat"><div class="v" id="sTLC">–</div><div class="k">Time to line crossing, 5th pct (s)</div></div>
+      </div>
+      <div class="grid2">
+        <figure><canvas id="cPlan"></canvas><figcaption>Plan view: lane edges and driver paths (colour = speed).</figcaption></figure>
+        <figure><canvas id="cLat"></canvas><figcaption>Lateral position in lane (+ = left). Shaded: curve; dashed: where the car's side reaches the lane edge.</figcaption></figure>
+        <figure><canvas id="cSpd"></canvas><figcaption>Speed along the road; anticipatory braking before the curve.</figcaption></figure>
+        <figure><canvas id="cV85"></canvas><figcaption>V85 where braking ends on 153 Dutch freeway curves vs the calibrated model (at the chosen superelevation). Marker: current radius.</figcaption></figure>
+      </div>
+      <p class="note" id="testline"></p>
+      <p class="note"><b>Limits.</b> Lateral behaviour is model behaviour, not validated against real drivers' lane position
+        (the two-point model is known to fit individual curve steering poorly). The model does not adapt to lane width.
+        Steering demand and time to line crossing are not workload measures. Speeds were calibrated on navigation-app users,
+        who drive faster than average. Data: Vos, Farah &amp; Hagenzieker, 4TU.ResearchData, doi 10.4121/e298fc48-daa8-436f-a5f7-a12030f6ebed, CC BY 4.0.</p>
+    </div>
+  </div>
+</main>
+<script id="data">const DATA = {"lat": {"k_f": 0.3, "k_n": 3.0, "k_I": 0.3, "D_n": 6.2, "T_f": 2.0, "T_tp": 4.0, "tau_far": 0.3, "tau_noise": 0.5}, "noise": {"0.15": 0.037050258247996876, "0.2": 0.049094606512667345, "0.25": 0.06158953768139524}, "lon": {"family": "M3", "a0_median": 4.008022391147089, "a0_logsd": 0.2959316584570952, "b": 0.003335404039421125, "v_des": 38.810754115461435}, "b2": [-43.348953934597446, 25.708287198802882, 4.099320834363918], "curves": [{"R": 300.0, "v85": 106.0, "split": "train"}, {"R": 181.0, "v85": 96.0, "split": "train"}, {"R": 278.0, "v85": 112.0, "split": "test"}, {"R": 240.0, "v85": 105.0, "split": "train"}, {"R": 250.0, "v85": 103.0, "split": "train"}, {"R": 98.6, "v85": 79.0, "split": "train"}, {"R": 321.0, "v85": 115.0, "split": "train"}, {"R": 392.5, "v85": 120.0, "split": "train"}, {"R": 270.0, "v85": 92.0, "split": "train"}, {"R": 145.0, "v85": 85.0, "split": "train"}, {"R": 592.7, "v85": 127.0, "split": "train"}, {"R": 200.0, "v85": 104.0, "split": "test"}, {"R": 222.1, "v85": 98.0, "split": "train"}, {"R": 219.7, "v85": 102.0, "split": "test"}, {"R": 353.0, "v85": 115.0, "split": "train"}, {"R": 200.0, "v85": 89.0, "split": "train"}, {"R": 502.0, "v85": 122.0, "split": "train"}, {"R": 377.0, "v85": 102.0, "split": "train"}, {"R": 443.0, "v85": 103.0, "split": "test"}, {"R": 242.0, "v85": 99.0, "split": "train"}, {"R": 394.0, "v85": 118.0, "split": "train"}, {"R": 515.0, "v85": 125.0, "split": "train"}, {"R": 450.0, "v85": 123.0, "split": "train"}, {"R": 390.0, "v85": 98.0, "split": "test"}, {"R": 60.4, "v85": 60.0, "split": "test"}, {"R": 320.0, "v85": 117.0, "split": "test"}, {"R": 186.0, "v85": 94.0, "split": "test"}, {"R": 392.0, "v85": 103.0, "split": "train"}, {"R": 180.0, "v85": 93.0, "split": "train"}, {"R": 280.0, "v85": 107.0, "split": "train"}, {"R": 300.0, "v85": 116.0, "split": "test"}, {"R": 299.0, "v85": 108.0, "split": "test"}, {"R": 60.4, "v85": 60.0, "split": "test"}, {"R": 250.0, "v85": 105.0, "split": "train"}, {"R": 205.0, "v85": 98.0, "split": "train"}, {"R": 255.0, "v85": 104.0, "split": "test"}, {"R": 265.0, "v85": 112.0, "split": "test"}, {"R": 488.0, "v85": 116.0, "split": "train"}, {"R": 307.0, "v85": 106.0, "split": "train"}, {"R": 380.0, "v85": 109.0, "split": "test"}, {"R": 600.0, "v85": 130.0, "split": "train"}, {"R": 404.5, "v85": 111.0, "split": "train"}, {"R": 74.2, "v85": 62.0, "split": "test"}, {"R": 515.0, "v85": 118.0, "split": "train"}, {"R": 239.5, "v85": 104.0, "split": "test"}, {"R": 505.0, "v85": 119.0, "split": "train"}, {"R": 240.0, "v85": 106.0, "split": "test"}, {"R": 146.0, "v85": 96.0, "split": "train"}, {"R": 251.0, "v85": 100.0, "split": "train"}, {"R": 308.0, "v85": 108.0, "split": "train"}, {"R": 65.0, "v85": 66.0, "split": "train"}, {"R": 197.0, "v85": 106.0, "split": "test"}, {"R": 406.0, "v85": 128.0, "split": "train"}, {"R": 270.0, "v85": 101.0, "split": "train"}, {"R": 442.0, "v85": 123.0, "split": "train"}, {"R": 435.0, "v85": 124.0, "split": "test"}, {"R": 170.9, "v85": 95.0, "split": "train"}, {"R": 98.8, "v85": 78.0, "split": "train"}, {"R": 601.0, "v85": 113.0, "split": "train"}, {"R": 93.4, "v85": 68.0, "split": "train"}, {"R": 79.9, "v85": 65.0, "split": "test"}, {"R": 90.2, "v85": 67.0, "split": "train"}, {"R": 90.0, "v85": 69.0, "split": "train"}, {"R": 250.0, "v85": 100.0, "split": "train"}, {"R": 143.0, "v85": 93.0, "split": "test"}, {"R": 520.0, "v85": 131.0, "split": "test"}, {"R": 430.0, "v85": 131.0, "split": "train"}, {"R": 431.0, "v85": 132.0, "split": "test"}, {"R": 120.0, "v85": 73.0, "split": "train"}, {"R": 75.0, "v85": 101.0, "split": "train"}, {"R": 801.0, "v85": 125.0, "split": "train"}, {"R": 403.0, "v85": 122.0, "split": "train"}, {"R": 765.0, "v85": 123.0, "split": "test"}, {"R": 121.0, "v85": 87.0, "split": "train"}, {"R": 350.0, "v85": 95.0, "split": "train"}, {"R": 296.0, "v85": 92.0, "split": "train"}, {"R": 64.2, "v85": 57.0, "split": "train"}, {"R": 460.0, "v85": 111.0, "split": "test"}, {"R": 450.0, "v85": 112.0, "split": "train"}, {"R": 113.0, "v85": 76.0, "split": "train"}, {"R": 105.2, "v85": 76.0, "split": "train"}, {"R": 600.0, "v85": 116.0, "split": "train"}, {"R": 200.0, "v85": 98.0, "split": "test"}, {"R": 583.5, "v85": 117.0, "split": "train"}, {"R": 347.5, "v85": 110.0, "split": "test"}, {"R": 269.0, "v85": 102.0, "split": "train"}, {"R": 212.6, "v85": 99.0, "split": "train"}, {"R": 380.0, "v85": 111.0, "split": "train"}, {"R": 598.0, "v85": 129.0, "split": "train"}, {"R": 749.0, "v85": 137.0, "split": "train"}, {"R": 205.0, "v85": 101.0, "split": "test"}, {"R": 80.0, "v85": 68.0, "split": "train"}, {"R": 307.0, "v85": 114.0, "split": "train"}, {"R": 400.0, "v85": 122.0, "split": "test"}, {"R": 73.1, "v85": 66.0, "split": "train"}, {"R": 451.0, "v85": 128.0, "split": "test"}, {"R": 350.0, "v85": 115.0, "split": "train"}, {"R": 450.0, "v85": 115.0, "split": "train"}, {"R": 170.0, "v85": 87.0, "split": "train"}, {"R": 185.0, "v85": 78.0, "split": "train"}, {"R": 90.0, "v85": 72.0, "split": "test"}, {"R": 500.0, "v85": 129.0, "split": "train"}, {"R": 605.0, "v85": 128.0, "split": "train"}, {"R": 610.0, "v85": 132.0, "split": "train"}, {"R": 150.0, "v85": 92.0, "split": "train"}, {"R": 295.0, "v85": 123.0, "split": "train"}, {"R": 350.0, "v85": 99.0, "split": "train"}, {"R": 180.0, "v85": 91.0, "split": "train"}, {"R": 220.0, "v85": 115.0, "split": "train"}, {"R": 150.0, "v85": 90.0, "split": "test"}, {"R": 255.0, "v85": 97.0, "split": "train"}, {"R": 415.0, "v85": 100.0, "split": "train"}, {"R": 201.0, "v85": 97.0, "split": "train"}, {"R": 210.0, "v85": 124.0, "split": "train"}, {"R": 750.0, "v85": 122.0, "split": "test"}, {"R": 250.0, "v85": 108.0, "split": "train"}, {"R": 496.5, "v85": 131.0, "split": "test"}, {"R": 98.0, "v85": 70.0, "split": "train"}, {"R": 75.0, "v85": 63.0, "split": "train"}, {"R": 375.0, "v85": 109.0, "split": "test"}, {"R": 61.0, "v85": 60.0, "split": "train"}, {"R": 432.8, "v85": 111.0, "split": "train"}, {"R": 293.6, "v85": 109.0, "split": "train"}, {"R": 322.0, "v85": 124.0, "split": "test"}, {"R": 253.0, "v85": 110.0, "split": "train"}, {"R": 269.5, "v85": 115.0, "split": "train"}, {"R": 77.5, "v85": 61.0, "split": "train"}, {"R": 750.0, "v85": 129.0, "split": "train"}, {"R": 750.0, "v85": 125.0, "split": "test"}, {"R": 202.0, "v85": 90.0, "split": "test"}, {"R": 131.0, "v85": 86.0, "split": "test"}, {"R": 120.6, "v85": 84.2, "split": "train"}, {"R": 414.0, "v85": 101.4, "split": "test"}, {"R": 79.7, "v85": 60.0, "split": "train"}, {"R": 354.0, "v85": 111.0, "split": "train"}, {"R": 143.6, "v85": 86.0, "split": "train"}, {"R": 198.0, "v85": 92.0, "split": "train"}, {"R": 88.8, "v85": 72.0, "split": "test"}, {"R": 180.0, "v85": 96.0, "split": "train"}, {"R": 250.0, "v85": 101.0, "split": "test"}, {"R": 360.0, "v85": 100.0, "split": "train"}, {"R": 259.0, "v85": 99.0, "split": "train"}, {"R": 128.4, "v85": 87.0, "split": "test"}, {"R": 150.0, "v85": 110.0, "split": "test"}, {"R": 397.0, "v85": 113.0, "split": "train"}, {"R": 310.0, "v85": 96.0, "split": "train"}, {"R": 166.6, "v85": 93.0, "split": "train"}, {"R": 310.0, "v85": 115.0, "split": "train"}, {"R": 77.0, "v85": 64.0, "split": "test"}, {"R": 382.0, "v85": 73.0, "split": "train"}, {"R": 65.0, "v85": 61.0, "split": "train"}, {"R": 480.0, "v85": 93.0, "split": "train"}, {"R": 80.0, "v85": 67.0, "split": "train"}], "test": {"model": {"rmse": 8.137735711474809, "mae": 6.345906303030949, "bias": -2.2877817511281178, "within10": 0.8, "slope": 26.595976179834253, "bias_by_bin": {"<=100": 2.5, "100-200": -6.77, "200-400": -2.52, ">400": -1.3}}, "b2": {"rmse": 8.245274148727741, "mae": 6.599318077840788, "bias": -2.7638785467657403, "within10": 0.7333333333333333, "slope": 26.772716764561793, "bias_by_bin": {"<=100": 3.22, "100-200": -7.54, "200-400": -3.85, ">400": -0.88}}, "data_slope": 27.11495649848742, "ci": [23.229763245376002, 30.808454062366014]}};</script>
+<script id="sim">
+// ---- driver model (port of dr2_driver.py) ----
+const G = 9.81, CAR_HALF = 0.9, DS = 0.5;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function gaussFactory(seed){const r=mulberry32(seed);let spare=null;return function(){if(spare!==null){const s=spare;spare=null;return s;}
+  let u=0,v=0;while(u===0)u=r();v=r();const m=Math.sqrt(-2*Math.log(u));spare=m*Math.sin(2*Math.PI*v);return m*Math.cos(2*Math.PI*v);};}
+function invNorm(p){const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],
+  b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],
+  c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],
+  d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+
+function buildRoad(R, AoR, arcDeg, w, dir, Ltan=300){
+  const k = dir / R, Lc = (AoR*R)**2 / R, La = Math.PI*arcDeg/180 * R;
+  const segs = [{L:Ltan,k0:0,k1:0}];
+  if (Lc>0) segs.push({L:Lc,k0:0,k1:k});
+  segs.push({L:La,k0:k,k1:k});
+  if (Lc>0) segs.push({L:Lc,k0:k,k1:0});
+  segs.push({L:Ltan,k0:0,k1:0});
+  let s0=0; for (const g of segs){ g.s0=s0; s0+=g.L; }
+  const Ltot=s0, P=Math.floor(Ltot/DS);
+  const s=new Float64Array(P), x=new Float64Array(P), y=new Float64Array(P), h=new Float64Array(P), kk=new Float64Array(P);
+  const sub=10, dsub=DS/sub; let X=0,Y=0,H=0, j=0;
+  const curvAt=(q)=>{ while(j<segs.length-1 && q>segs[j].s0+segs[j].L) j++; const g=segs[j];
+    const u=Math.min(Math.max(q-g.s0,0),g.L); return g.k0+(g.k1-g.k0)*(g.L>0?u/g.L:0); };
+  for (let i=0;i<P;i++){
+    s[i]=i*DS; x[i]=X; y[i]=Y; h[i]=H; kk[i]=curvAt(s[i]);
+    for (let m=0;m<sub;m++){ const q=s[i]+m*dsub; const kq=curvAt(q), km=curvAt(q+dsub/2);
+      const hm=H+km*dsub/2; X+=Math.cos(hm)*dsub; Y+=Math.sin(hm)*dsub; H+=(kq+4*km+curvAt(q+dsub))/6*dsub; }
+  }
+  const tc=-w/2, tin = dir>0 ? 0 : -w;
+  const xc=new Float64Array(P), yc=new Float64Array(P), kc=new Float64Array(P), xi=new Float64Array(P), yi=new Float64Array(P),
+        xl=new Float64Array(P), yl=new Float64Array(P), xr=new Float64Array(P), yr=new Float64Array(P);
+  for (let i=0;i<P;i++){ const sh=Math.sin(h[i]), ch=Math.cos(h[i]);
+    xc[i]=x[i]-tc*sh; yc[i]=y[i]+tc*ch; kc[i]=kk[i]/(1-tc*kk[i]);
+    xi[i]=x[i]-tin*sh; yi[i]=y[i]+tin*ch; xl[i]=x[i]; yl[i]=y[i]; xr[i]=x[i]+w*sh; yr[i]=y[i]-w*ch; }
+  const arc=segs.find(g=>g.k0===k && g.k1===k);
+  return {R,AoR,w,dir,s,h,xc,yc,kc,xi,yi,xl,yl,xr,yr,P,arc_s0:arc.s0,arc_s1:arc.s0+arc.L,
+          curve_s0:segs[1].s0, curve_s1:segs[segs.length-1].s0, e:0};
+}
+
+function curveSpeed(kabs, a0, lon, e){
+  const k=Math.max(kabs,1e-9), a=a0+G*e; let v;
+  if (lon.family==="M1") v=Math.sqrt(a/k);
+  else if (lon.family==="M2") v=(-lon.b+Math.sqrt(lon.b*lon.b+4*k*a))/(2*k);
+  else v=Math.sqrt(a/(k+lon.b));
+  return Math.min(v, lon.v_des);
+}
+
+function simulate(road, lat, lon, sigma, a0, seed){
+  const N=a0.length, P=road.P, dt=0.05, Lwb=2.8, maxSt=0.5, maxRate=0.5, aDec=1.5, aAcc=1.0, Kv=1.0;
+  const vt=[]; for (let n=0;n<N;n++){ const p=new Float64Array(P);
+    for (let i=0;i<P;i++) p[i]=curveSpeed(Math.abs(road.kc[i]), a0[n], lon, road.e);
+    for (let i=P-2;i>=0;i--) p[i]=Math.min(p[i], Math.sqrt(p[i+1]*p[i+1]+2*aDec*DS)); vt.push(p); }
+  const idx=(q)=>Math.min(P-1,Math.max(0,Math.round(q/DS)));
+  const lerp=(arr,q)=>{ const u=Math.min(Math.max(q/DS,0),P-1.000001), i=Math.floor(u), f=u-i; return arr[i]*(1-f)+arr[i+1]*f; };
+  const sEnd=road.s[P-1]-250, nwin=Math.round(200/DS), rnd=gaussFactory(seed);
+  let s=new Float64Array(N), d=new Float64Array(N), psi=new Float64Array(N), v=new Float64Array(N), del=new Float64Array(N), eta=new Float64Array(N);
+  for (let n=0;n<N;n++) v[n]=vt[n][0];
+  function bearing(X,Y,cH,sH,px,py){ const rx=px-X, ry=py-Y; return Math.atan2(-rx*sH+ry*cH, rx*cH+ry*sH); }
+  function angles(n){
+    const hc=lerp(road.h,s[n]), X=lerp(road.xc,s[n])-d[n]*Math.sin(hc), Y=lerp(road.yc,s[n])+d[n]*Math.cos(hc), H=hc+psi[n],
+          cH=Math.cos(H), sH=Math.sin(H);
+    const sn=s[n]+lat.D_n, thn=bearing(X,Y,cH,sH,lerp(road.xc,sn),lerp(road.yc,sn));
+    // tangent point = inner-edge point with the SMALLEST angle toward the curve
+    const j0=idx(s[n]+lat.D_n+2), reach=Math.max(v[n]*lat.T_tp,20); let best=Infinity, jm=0, last=0; const bs=[];
+    for (let q=0;q<nwin;q++){ if (q*DS>reach) break; last=q; const jj=Math.min(P-1,j0+q);
+      const b=bearing(X,Y,cH,sH,road.xi[jj],road.yi[jj])*road.dir; bs.push(b); if (b<best){best=b;jm=q;} }
+    let thf;
+    if (jm>2 && jm<last-2){ const bl=bs[jm-1], br=bs[jm+1], den=bl-2*best+br;
+      thf=(den>1e-12 ? best-(br-bl)*(br-bl)/(8*den) : best)*road.dir; }
+    else { const sf=s[n]+Math.max(v[n]*lat.T_f,10); thf=bearing(X,Y,cH,sH,lerp(road.xc,sf),lerp(road.yc,sf)); }
+    return [thn,thf,X,Y];
+  }
+  const thn=new Float64Array(N), thf=new Float64Array(N);
+  for (let n=0;n<N;n++){ const a=angles(n); thn[n]=a[0]; thf[n]=a[1]; }
+  const maxSteps=Math.round(1.5*sEnd/Math.max(Math.min(...v),5)/dt)+10;
+  const rec={s:[],d:[],v:[],X:[],Y:[],dd:[]}, alive=new Uint8Array(N).fill(1);
+  for (let st=0; st<maxSteps; st++){
+    const rs=new Float32Array(N), rd=new Float32Array(N), rv=new Float32Array(N), rX=new Float32Array(N), rY=new Float32Array(N), rdd=new Float32Array(N);
+    let any=false;
+    for (let n=0;n<N;n++){
+      const [tn,tfr,X,Y]=angles(n); const tf=thf[n]+dt/lat.tau_far*(tfr-thf[n]);
+      eta[n]+=-eta[n]/lat.tau_noise*dt + sigma*Math.sqrt(2*dt/lat.tau_noise)*rnd();
+      let dd=(lat.k_f*(tf-thf[n])+lat.k_n*(tn-thn[n]))/dt + lat.k_I*tn + eta[n];
+      dd=Math.max(-maxRate,Math.min(maxRate,dd)); thn[n]=tn; thf[n]=tf;
+      del[n]=Math.max(-maxSt,Math.min(maxSt,del[n]+dd*dt));
+      const kc=lerp(road.kc,s[n]), acc=Math.max(-3,Math.min(aAcc,Kv*(lerp(vt[n],s[n])-v[n])));
+      const sdot=v[n]*Math.cos(psi[n])/(1-d[n]*kc);
+      if (alive[n]){ rs[n]=s[n]; rd[n]=d[n]; rv[n]=v[n]; rX[n]=X; rY[n]=Y; rdd[n]=dd; } else { rs[n]=rd[n]=rv[n]=rX[n]=rY[n]=rdd[n]=NaN; }
+      if (alive[n]){ s[n]+=sdot*dt; d[n]+=v[n]*Math.sin(psi[n])*dt;
+        psi[n]+=(v[n]*Math.tan(del[n])/Lwb - kc*sdot)*dt; v[n]=Math.max(v[n]+acc*dt,1); if (s[n]>=sEnd) alive[n]=0; }
+      if (alive[n]) any=true;
+    }
+    rec.s.push(rs); rec.d.push(rd); rec.v.push(rv); rec.X.push(rX); rec.Y.push(rY); rec.dd.push(rdd);
+    if (!any) break;
+  }
+  return rec;
+}
+
+function pct(arr,q){ const a=arr.filter(Number.isFinite).sort((x,y)=>x-y); if(!a.length) return NaN;
+  const p=(a.length-1)*q, i=Math.floor(p); return i+1<a.length ? a[i]+(p-i)*(a[i+1]-a[i]) : a[i]; }
+
+function metricsJS(road, rec){
+  const T=rec.s.length, N=rec.s[0].length, margin=road.w/2-CAR_HALF, dt=0.05;
+  const cuts=[], outs=[], tlcs=[], vmin=new Array(N).fill(Infinity);
+  for (let n=0;n<N;n++){ const tl=[]; let cutSum=0,cutN=0,outSum=0,outN=0;
+    for (let t=0;t<T;t++){ const s=rec.s[t][n]; if(!Number.isFinite(s)) continue; const d=rec.d[t][n];
+      if (s>=road.curve_s0 && s<=road.curve_s1) vmin[n]=Math.min(vmin[n],rec.v[t][n]);
+      if (s>=road.arc_s0 && s<=road.arc_s1){ cutSum+=d*road.dir; cutN++; outSum+=(Math.abs(d)>margin)?1:0; outN++;
+        const dp=(t>0&&Number.isFinite(rec.d[t-1][n]))?rec.d[t-1][n]:d, dn=(t<T-1&&Number.isFinite(rec.d[t+1][n]))?rec.d[t+1][n]:d;
+        const dd=(dn-dp)/(2*dt); const dist=dd>0?margin-d:margin+d;
+        tl.push(Math.abs(dd)>1e-3?Math.max(dist,0)/Math.abs(dd):1e3); } }
+    tlcs.push(pct(tl,0.05)); if (cutN){ cuts.push(cutSum/cutN); outs.push(outSum/outN); } }
+  const mean=(a)=>a.reduce((x,y)=>x+y,0)/a.length;
+  const sg=[]; for (let q=0;q<60;q++) sg.push(road.arc_s0+(road.arc_s1-road.arc_s0)*q/59);
+  const prof=[]; for (let n=0;n<N;n++){ const ss=[],dd=[]; for (let t=0;t<T;t++){ if(Number.isFinite(rec.s[t][n])){ss.push(rec.s[t][n]);dd.push(rec.d[t][n]);} }
+    let j=0; prof.push(sg.map(q=>{ while(j<ss.length-2 && ss[j+1]<q) j++; const f=(q-ss[j])/(ss[j+1]-ss[j]); return dd[j]+f*(dd[j+1]-dd[j]); })); }
+  let sdm=0; for (let q=0;q<60;q++){ let m=0; for (let n=0;n<N;n++) m+=prof[n][q]; m/=N; let v=0; for (let n=0;n<N;n++) v+=(prof[n][q]-m)**2; sdm+=Math.sqrt(v/N); }
+  return { v85: 3.6*pct(vmin.filter(Number.isFinite),0.85), latsd: sdm/60, cut: mean(cuts), out: mean(outs), tlc: pct(tlcs,0.5) };
+}
+</script>
+<script id="ui">
+const $=(id)=>document.getElementById(id);
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
+const state={R:250,A:0.35,W:3.25,E:0,dir:1,S0:"0.2",N:25,seed:1};
+const radFromSlider=(v)=>Math.round(Math.exp(Math.log(60)+(Math.log(800)-Math.log(60))*v/1000));
+function segInit(id,key,num){ $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  $(id).querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  state[key]=num?parseFloat(b.dataset.v):b.dataset.v; schedule(); }); }
+segInit("dir","dir",true); segInit("noise","S0",false); segInit("nd","N",true);
+for (const id of ["R","A","W","E"]) $(id).oninput=schedule;
+$("rerun").onclick=()=>{ state.seed++; schedule(); };
+let timer=null; function schedule(){ clearTimeout(timer); $("rerun").textContent="Simulating…"; timer=setTimeout(()=>{ run(); $("rerun").textContent="Re-run (new noise)"; },60); }
+
+function setupCanvas(c){ const r=window.devicePixelRatio||1, w=c.clientWidth, h=c.clientHeight;
+  c.width=w*r; c.height=h*r; const g=c.getContext("2d"); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,w,h);
+  g.font="11px -apple-system, Segoe UI, sans-serif"; return [g,w,h]; }
+function axes(g,w,h,xr,yr,xl,yl,logx){ const L=46,Rm=10,T=10,B=34;
+  const X=(x)=>L+(logx?(Math.log(x)-Math.log(xr[0]))/(Math.log(xr[1])-Math.log(xr[0])):(x-xr[0])/(xr[1]-xr[0]))*(w-L-Rm);
+  const Y=(y)=>h-B-(y-yr[0])/(yr[1]-yr[0])*(h-T-B);
+  g.strokeStyle="#9aa1a9"; g.lineWidth=1; g.beginPath(); g.moveTo(L,T); g.lineTo(L,h-B); g.lineTo(w-Rm,h-B); g.stroke();
+  g.fillStyle="#5b636d"; g.textAlign="center";
+  const xt = logx ? [60,100,200,400,800] : niceTicks(xr[0],xr[1],6);
+  for (const t of xt){ g.fillText(String(t),X(t),h-B+14); }
+  g.fillText(xl,(L+w-Rm)/2,h-4); g.textAlign="right";
+  for (const t of niceTicks(yr[0],yr[1],5)){ g.fillText(String(+t.toFixed(2)),L-5,Y(t)+4); g.strokeStyle="#eef0f2"; g.beginPath(); g.moveTo(L+1,Y(t)); g.lineTo(w-Rm,Y(t)); g.stroke(); }
+  g.save(); g.translate(11,(T+h-B)/2); g.rotate(-Math.PI/2); g.textAlign="center"; g.fillText(yl,0,0); g.restore();
+  return [X,Y]; }
+function niceTicks(a,b,n){ const span=b-a, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0))), f=step0/mag;
+  const step=(f<1.5?1:f<3?2:f<7?5:10)*mag, out=[]; for (let t=Math.ceil(a/step)*step; t<=b+1e-9; t+=step) out.push(+t.toFixed(6)); return out; }
+function speedColor(v,vmin,vmax){ const t=Math.max(0,Math.min(1,(v-vmin)/(vmax-vmin+1e-9)));
+  const c0=[68,1,84], c1=[33,145,140], c2=[253,231,37]; const m=t<0.5?[c0,c1,t*2]:[c1,c2,(t-0.5)*2];
+  const c=m[0].map((x,i)=>Math.round(x+(m[1][i]-x)*m[2])); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+
+function run(){
+  state.R=radFromSlider(+$("R").value); state.A=+$("A").value/100; state.W=+$("W").value/100; state.E=+$("E").value;
+  $("vR").textContent=state.R+" m"; $("vA").textContent=state.A.toFixed(2); $("vW").textContent=state.W.toFixed(2)+" m"; $("vE").textContent=state.E.toFixed(1)+" %";
+  const road=buildRoad(state.R,state.A,45,state.W,state.dir); road.e=state.E/100;
+  const lon=DATA.lon, lat=DATA.lat, sigma=DATA.noise[state.S0];
+  const a0=[]; for (let n=0;n<state.N;n++) a0.push(lon.a0_median*Math.exp(lon.a0_logsd*invNorm((n+0.5)/state.N)));
+  const rec=simulate(road,lat,lon,sigma,a0,state.seed);
+  const m=metricsJS(road,rec);
+  $("sV85").textContent=m.v85.toFixed(0); $("sSD").textContent=m.latsd.toFixed(2); $("sCut").textContent=m.cut.toFixed(2);
+  $("sOut").textContent=(100*m.out).toFixed(1)+" %"; $("sTLC").textContent=m.tlc>=999?"> 60":m.tlc.toFixed(1);
+  drawPlan(road,rec); drawLat(road,rec); drawSpd(road,rec); drawV85(m.v85);
+}
+
+function drawPlan(road,rec){
+  const [g,w,h]=setupCanvas($("cPlan")); const s0=road.curve_s0-120, s1=road.curve_s1+120;
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for (let i=0;i<road.P;i++){ if(road.s[i]<s0||road.s[i]>s1) continue; for (const [a,b] of [[road.xl,road.yl],[road.xr,road.yr]]){
+    xmin=Math.min(xmin,a[i]); xmax=Math.max(xmax,a[i]); ymin=Math.min(ymin,b[i]); ymax=Math.max(ymax,b[i]); } }
+  const sc=Math.min((w-20)/(xmax-xmin),(h-20)/(ymax-ymin)), ox=(w-(xmax-xmin)*sc)/2, oy=(h-(ymax-ymin)*sc)/2;
+  const P=(x,y)=>[ox+(x-xmin)*sc, h-(oy+(y-ymin)*sc)];
+  const line=(xs,ys,col,lw,dash)=>{ g.strokeStyle=col; g.lineWidth=lw; g.setLineDash(dash||[]); g.beginPath(); let f=true;
+    for (let i=0;i<road.P;i++){ if(road.s[i]<s0||road.s[i]>s1) continue; const [a,b]=P(xs[i],ys[i]); if(f){g.moveTo(a,b);f=false;} else g.lineTo(a,b);} g.stroke(); g.setLineDash([]); };
+  line(road.xr,road.yr,"#1f2328",1.5); line(road.xl,road.yl,"#9aa1a9",1.2,[6,5]);
+  const vs=rec.v.flatMap(a=>Array.from(a)).filter(Number.isFinite), vmin=Math.min(...vs), vmax=Math.max(...vs);
+  const N=rec.s[0].length;
+  for (let n=0;n<N;n++){ let prev=null; for (let t=0;t<rec.s.length;t+=2){ const s=rec.s[t][n]; if(!Number.isFinite(s)||s<s0||s>s1){prev=null;continue;}
+    const p=P(rec.X[t][n],rec.Y[t][n]); if(prev){ g.strokeStyle=speedColor(rec.v[t][n],vmin,vmax); g.lineWidth=1; g.beginPath(); g.moveTo(prev[0],prev[1]); g.lineTo(p[0],p[1]); g.stroke(); } prev=p; } }
+  g.fillStyle="#5b636d"; g.textAlign="left"; g.fillText(`speed ${(3.6*vmin).toFixed(0)}–${(3.6*vmax).toFixed(0)} km/h (dark → light)`,8,14);
+  g.fillText("true scale; lanes are narrow at this zoom",8,h-6);
+}
+function drawLat(road,rec){
+  const [g,w,h]=setupCanvas($("cLat")); const s0=road.curve_s0-150, s1=road.curve_s1+150, mg=road.w/2;
+  const [X,Y]=axes(g,w,h,[s0,s1],[-mg,mg],"distance along road (m)","lateral position (m)");
+  g.fillStyle="rgba(27,158,119,0.08)"; g.fillRect(X(road.curve_s0),Y(mg),X(road.curve_s1)-X(road.curve_s0),Y(-mg)-Y(mg));
+  g.strokeStyle="#d95f02"; g.setLineDash([4,4]); for (const yy of [mg-CAR_HALF,-(mg-CAR_HALF)]){ g.beginPath(); g.moveTo(X(s0),Y(yy)); g.lineTo(X(s1),Y(yy)); g.stroke(); } g.setLineDash([]);
+  drawTraces(g,rec,"d",X,Y,s0,s1,1);
+}
+function drawSpd(road,rec){
+  const [g,w,h]=setupCanvas($("cSpd")); const s0=road.curve_s0-400>0?road.curve_s0-400:0, s1=road.curve_s1+150;
+  const vs=rec.v.flatMap(a=>Array.from(a)).filter(Number.isFinite).map(x=>3.6*x);
+  const [X,Y]=axes(g,w,h,[s0,s1],[Math.floor(Math.min(...vs)/10)*10-5,Math.ceil(Math.max(...vs)/10)*10+5],"distance along road (m)","speed (km/h)");
+  g.fillStyle="rgba(27,158,119,0.08)"; g.fillRect(X(road.curve_s0),10,X(road.curve_s1)-X(road.curve_s0),h-44);
+  drawTraces(g,rec,"v",X,Y,s0,s1,3.6);
+}
+function drawTraces(g,rec,key,X,Y,s0,s1,scale){
+  const N=rec.s[0].length; g.lineWidth=0.9;
+  for (let n=0;n<N;n++){ g.strokeStyle=`hsla(${200+120*n/N},45%,40%,0.55)`; g.beginPath(); let f=true;
+    for (let t=0;t<rec.s.length;t+=2){ const s=rec.s[t][n]; if(!Number.isFinite(s)||s<s0||s>s1) continue;
+      const a=X(s), b=Y(rec[key][t][n]*scale); if(f){g.moveTo(a,b);f=false;} else g.lineTo(a,b);} g.stroke(); }
+}
+function drawV85(v85now){
+  const [g,w,h]=setupCanvas($("cV85")); const [X,Y]=axes(g,w,h,[55,850],[50,145],"curve radius (m)","V85 (km/h)",true);
+  for (const c of DATA.curves){ g.fillStyle=c.split==="test"?"#d95f02":"#9aa1a9"; g.beginPath(); g.arc(X(c.R),Y(c.v85),c.split==="test"?3:2.5,0,2*Math.PI); g.fill(); }
+  const b=DATA.b2; g.strokeStyle="#7570b3"; g.setLineDash([5,4]); g.beginPath();
+  for (let r=55;r<=850;r*=1.02){ const v=b[0]+b[1]*Math.log(r)+b[2]; r===55?g.moveTo(X(r),Y(v)):g.lineTo(X(r),Y(v)); } g.stroke(); g.setLineDash([]);
+  const lon=DATA.lon, z85=1.0364, a85=lon.a0_median*Math.exp(lon.a0_logsd*z85); g.strokeStyle="#1b9e77"; g.lineWidth=2; g.beginPath();
+  for (let r=55;r<=850;r*=1.02){ const v=3.6*curveSpeed(1/r,a85,lon,state.E/100); r===55?g.moveTo(X(r),Y(v)):g.lineTo(X(r),Y(v)); } g.stroke(); g.lineWidth=1;
+  if (Number.isFinite(v85now)){ g.fillStyle="#1f2328"; g.beginPath(); g.arc(X(state.R),Y(v85now),5,0,2*Math.PI); g.fill(); }
+  g.textAlign="left"; g.font="11px -apple-system, Segoe UI, sans-serif";
+  const lg=[["#9aa1a9","train curves"],["#d95f02","test curves"],["#1b9e77","model (point mass)"],["#7570b3","log-radius fit, ≥ 2 lanes"],["#1f2328","simulated, current road"]];
+  lg.forEach(([c,t],i)=>{ g.fillStyle=c; g.fillRect(56,14+i*14,10,3); g.fillStyle="#5b636d"; g.fillText(t,70,18+i*14); });
+}
+const T=DATA.test; if (T) $("testline").innerHTML=`<b>Held-out test (45 curves, run once).</b> Model RMSE ${T.model.rmse.toFixed(1)} km/h vs `+
+  `log-radius regression ${T.b2.rmse.toFixed(1)} km/h; slope of V85 on ln R ${T.model.slope.toFixed(1)} (data ${T.data_slope.toFixed(1)}, 95 % CI `+
+  `${T.ci[0].toFixed(1)}–${T.ci[1].toFixed(1)}). The model matches the regression; it does not beat it.`;
+window.addEventListener("resize", schedule);
+run();
+</script>
+</body>
+</html>

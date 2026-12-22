@@ -1,0 +1,574 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OpenSCENARIO xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="OpenScenario.xsd">
+    <FileHeader description="dr2_playback" author="DR2" revMajor="1" revMinor="3" date="2026-12-22T09:44:12.027090"/>
+    <CatalogLocations/>
+    <RoadNetwork>
+        <LogicFile filepath="R60_A35_w325_L.xodr"/>
+    </RoadNetwork>
+    <Entities>
+        <ScenarioObject name="Ego">
+            <Vehicle name="car" vehicleCategory="car">
+                <BoundingBox>
+                    <Center x="1.4" y="0.0" z="0.75"/>
+                    <Dimensions width="1.8" length="4.6" height="1.5"/>
+                </BoundingBox>
+                <Performance maxSpeed="60.0" maxDeceleration="9.0" maxAcceleration="6.0"/>
+                <Axles>
+                    <FrontAxle maxSteering="0.52" wheelDiameter="0.65" trackWidth="1.6" positionX="2.8" positionZ="0.33"/>
+                    <RearAxle maxSteering="0.0" wheelDiameter="0.65" trackWidth="1.6" positionX="0.0" positionZ="0.33"/>
+                </Axles>
+            </Vehicle>
+        </ScenarioObject>
+    </Entities>
+    <Storyboard>
+        <Init>
+            <Actions>
+                <Private entityRef="Ego">
+                    <PrivateAction>
+                        <TeleportAction>
+                            <Position>
+                                <WorldPosition x="0.0" y="-1.625" z="0.0" h="0.0"/>
+                            </Position>
+                        </TeleportAction>
+                    </PrivateAction>
+                </Private>
+            </Actions>
+        </Init>
+        <Story name="story">
+            <Act name="act">
+                <ManeuverGroup name="mg" maximumExecutionCount="1">
+                    <Actors selectTriggeringEntities="false">
+                        <EntityRef entityRef="Ego"/>
+                    </Actors>
+                    <Maneuver name="m">
+                        <Event name="follow" priority="override" maximumExecutionCount="1">
+                            <Action name="follow_action">
+                                <PrivateAction>
+                                    <RoutingAction>
+                                        <FollowTrajectoryAction>
+                                            <TrajectoryRef>
+                                                <Trajectory name="sim_run" closed="false">
+                                                    <Shape>
+                                                        <Polyline>
+                                                            <Vertex time="0.0">
+                                                                <Position>
+                                                                    <WorldPosition x="0.0" y="-1.625" z="0.0" h="0.0"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="0.2">
+                                                                <Position>
+                                                                    <WorldPosition x="6.694689084191846" y="-1.6228498272042355" z="0.0" h="0.0008465719496790658"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="0.4">
+                                                                <Position>
+                                                                    <WorldPosition x="13.380952718611718" y="-1.6231963316442362" z="0.0" h="-0.001979729855271742"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="0.6000000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="20.049102574268243" y="-1.633174816863861" z="0.0" h="-0.0008043029439262307"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="0.8">
+                                                                <Position>
+                                                                    <WorldPosition x="26.69118663707715" y="-1.6349229562699767" z="0.0" h="-0.00026828041122735216"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="1.0">
+                                                                <Position>
+                                                                    <WorldPosition x="33.30064359042797" y="-1.6369814830523757" z="0.0" h="0.0015531430019891856"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="1.2000000000000002">
+                                                                <Position>
+                                                                    <WorldPosition x="39.87206427507556" y="-1.6209637230235905" z="0.0" h="0.002200376234205403"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="1.4000000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="46.40104346851929" y="-1.6150055699513928" z="0.0" h="0.0005745547068896632"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="1.6">
+                                                                <Position>
+                                                                    <WorldPosition x="52.883914992987755" y="-1.6146531851212067" z="0.0" h="-0.0008005665453465602"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="1.8">
+                                                                <Position>
+                                                                    <WorldPosition x="59.31765591149788" y="-1.6241403908288699" z="0.0" h="-0.001733764216355163"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="2.0">
+                                                                <Position>
+                                                                    <WorldPosition x="65.69979196762725" y="-1.6287531368154642" z="0.0" h="0.0023180354645996647"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="2.2">
+                                                                <Position>
+                                                                    <WorldPosition x="72.02825293833973" y="-1.6103997848223075" z="0.0" h="0.0030550564356180195"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="2.4000000000000004">
+                                                                <Position>
+                                                                    <WorldPosition x="78.30137230785523" y="-1.5931411247634246" z="0.0" h="0.003038663332157549"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="2.6">
+                                                                <Position>
+                                                                    <WorldPosition x="84.51774758031094" y="-1.574846362980452" z="0.0" h="0.0036052208405391913"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="2.8000000000000003">
+                                                                <Position>
+                                                                    <WorldPosition x="90.67621540754803" y="-1.5535245484254958" z="0.0" h="0.0027673677655827467"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="3.0">
+                                                                <Position>
+                                                                    <WorldPosition x="96.77585677312634" y="-1.5432381662307073" z="0.0" h="0.0005479364478470986"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="3.2">
+                                                                <Position>
+                                                                    <WorldPosition x="102.81585838633005" y="-1.5411777007109992" z="0.0" h="-0.001179446250319447"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="3.4000000000000004">
+                                                                <Position>
+                                                                    <WorldPosition x="108.79554555599003" y="-1.549720230192289" z="0.0" h="-0.0016980270040263781"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="3.6">
+                                                                <Position>
+                                                                    <WorldPosition x="114.71436091308422" y="-1.5639300282484654" z="0.0" h="-0.0033439942952977865"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="3.8000000000000003">
+                                                                <Position>
+                                                                    <WorldPosition x="120.57185142246657" y="-1.5795305885737314" z="0.0" h="-0.0016197162985370469"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="4.0">
+                                                                <Position>
+                                                                    <WorldPosition x="126.36765336398078" y="-1.5839027446996456" z="0.0" h="0.0016497116238572752"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="4.2">
+                                                                <Position>
+                                                                    <WorldPosition x="132.10141372959615" y="-1.5725749333545258" z="0.0" h="0.00231278863701403"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="4.4">
+                                                                <Position>
+                                                                    <WorldPosition x="137.77285131685866" y="-1.5560536576116673" z="0.0" h="0.004559015342454842"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="4.6000000000000005">
+                                                                <Position>
+                                                                    <WorldPosition x="143.38169703367842" y="-1.527705040153153" z="0.0" h="0.004267971901826894"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="4.800000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="148.9278364242986" y="-1.5091858538412692" z="0.0" h="0.002075655278404791"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="5.0">
+                                                                <Position>
+                                                                    <WorldPosition x="154.41107530296333" y="-1.498084280939217" z="0.0" h="0.0029036069838655697"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="5.2">
+                                                                <Position>
+                                                                    <WorldPosition x="159.8312314186278" y="-1.483145445565191" z="0.0" h="0.0017403720860255175"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="5.4">
+                                                                <Position>
+                                                                    <WorldPosition x="165.18819521715758" y="-1.4761034811939788" z="0.0" h="0.001257228993703074"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="5.6000000000000005">
+                                                                <Position>
+                                                                    <WorldPosition x="170.48182590890593" y="-1.4660417160767643" z="0.0" h="0.001998010059432677"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="5.800000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="175.71202466897998" y="-1.459240055318737" z="0.0" h="-0.0006485019223921726"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="6.0">
+                                                                <Position>
+                                                                    <WorldPosition x="180.8786924101233" y="-1.4635901816482342" z="0.0" h="-0.0002639557239941991"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="6.2">
+                                                                <Position>
+                                                                    <WorldPosition x="185.9817353450028" y="-1.4619380079564712" z="0.0" h="0.0015646038165095092"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="6.4">
+                                                                <Position>
+                                                                    <WorldPosition x="191.0210503768804" y="-1.4494512294682327" z="0.0" h="0.0037305757104822866"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="6.6000000000000005">
+                                                                <Position>
+                                                                    <WorldPosition x="195.9965678079883" y="-1.434860328268081" z="0.0" h="0.0029179688491435254"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="6.800000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="200.90821039325954" y="-1.4184292185691347" z="0.0" h="0.003154544190384666"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="7.0">
+                                                                <Position>
+                                                                    <WorldPosition x="205.75592344961444" y="-1.4083344854207271" z="0.0" h="2.9292558195631634e-06"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="7.2">
+                                                                <Position>
+                                                                    <WorldPosition x="210.53963142659092" y="-1.4102310464218601" z="0.0" h="-0.0009822037812312393"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="7.4">
+                                                                <Position>
+                                                                    <WorldPosition x="215.25923358366643" y="-1.421318457302523" z="0.0" h="-0.006128774821522806"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="7.6000000000000005">
+                                                                <Position>
+                                                                    <WorldPosition x="219.9145684937799" y="-1.4548832060680847" z="0.0" h="-0.010186778299031855"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="7.800000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="224.50552889786582" y="-1.5041603249756172" z="0.0" h="-0.010612811056998893"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="8.0">
+                                                                <Position>
+                                                                    <WorldPosition x="229.03221378478818" y="-1.550366321238618" z="0.0" h="-0.009472656658824486"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="8.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="233.49458393424524" y="-1.5897635160226065" z="0.0" h="-0.007515747622392132"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="8.4">
+                                                                <Position>
+                                                                    <WorldPosition x="237.89257481229657" y="-1.619895483815276" z="0.0" h="-0.006760881164892873"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="8.6">
+                                                                <Position>
+                                                                    <WorldPosition x="242.22602011342494" y="-1.6526265448825335" z="0.0" h="-0.007680735456106174"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="8.8">
+                                                                <Position>
+                                                                    <WorldPosition x="246.49488523697747" y="-1.6820818507491822" z="0.0" h="-0.0065034177322057215"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="9.0">
+                                                                <Position>
+                                                                    <WorldPosition x="250.69909385805389" y="-1.7076083296162416" z="0.0" h="-0.00656364885574541"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="9.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="254.838539280294" y="-1.7330583868812297" z="0.0" h="-0.0050532818671458635"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="9.4">
+                                                                <Position>
+                                                                    <WorldPosition x="258.91316297261545" y="-1.7541372243531284" z="0.0" h="-0.005086852229566869"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="9.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="262.9228580628604" y="-1.7744196901161706" z="0.0" h="-0.004916797307558766"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="9.8">
+                                                                <Position>
+                                                                    <WorldPosition x="266.86751350751894" y="-1.7977828393416613" z="0.0" h="-0.006724201685328253"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="10.0">
+                                                                <Position>
+                                                                    <WorldPosition x="270.74705164960534" y="-1.821786383298833" z="0.0" h="-0.004647416473454271"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="10.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="274.561429178549" y="-1.835981554967139" z="0.0" h="-0.002346094893254421"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="10.4">
+                                                                <Position>
+                                                                    <WorldPosition x="278.31052311656276" y="-1.8375999451661906" z="0.0" h="0.002234202887216094"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="10.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="281.99419652050915" y="-1.8272955916148212" z="0.0" h="0.0028667820875311638"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="10.8">
+                                                                <Position>
+                                                                    <WorldPosition x="285.61235602147565" y="-1.8179698282303285" z="0.0" h="0.002056539682549375"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="11.0">
+                                                                <Position>
+                                                                    <WorldPosition x="289.1648962920745" y="-1.813107274176671" z="0.0" h="0.000882056721295471"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="11.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="292.65169602122654" y="-1.810859997317015" z="0.0" h="-0.00048314864152151216"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="11.4">
+                                                                <Position>
+                                                                    <WorldPosition x="296.07263110560893" y="-1.8139011384466182" z="0.0" h="-0.000824423996243049"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="11.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="299.42757154087496" y="-1.8102219096280705" z="0.0" h="0.005001436598167988"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="11.8">
+                                                                <Position>
+                                                                    <WorldPosition x="302.7301849175574" y="-1.7710446853446289" z="0.0" h="0.02555587250184652"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="12.0">
+                                                                <Position>
+                                                                    <WorldPosition x="306.00119282943564" y="-1.636382131195475" z="0.0" h="0.060168716495332106"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="12.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="309.2280733149431" y="-1.3753211669137722" z="0.0" h="0.09861856431315824"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="12.4">
+                                                                <Position>
+                                                                    <WorldPosition x="312.38219955630234" y="-0.993159208427359" z="0.0" h="0.14166820187554707"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="12.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="315.4633821849333" y="-0.4760363877043874" z="0.0" h="0.19152409128393932"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="12.8">
+                                                                <Position>
+                                                                    <WorldPosition x="318.4719603796783" y="0.1884894721850872" z="0.0" h="0.24367200954523813"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="13.0">
+                                                                <Position>
+                                                                    <WorldPosition x="321.4089239329352" y="0.9961027375820648" z="0.0" h="0.29239433301533996"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="13.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="324.2761713750022" y="1.9360494249164444" z="0.0" h="0.3419847211426775"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="13.4">
+                                                                <Position>
+                                                                    <WorldPosition x="327.0710040724785" y="3.009930160051589" z="0.0" h="0.3928737413004216"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="13.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="329.79044655107276" y="4.21637348752749" z="0.0" h="0.4426543490164166"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="13.8">
+                                                                <Position>
+                                                                    <WorldPosition x="332.4324667377889" y="5.550016342750474" z="0.0" h="0.49254295692002636"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="14.0">
+                                                                <Position>
+                                                                    <WorldPosition x="334.9948755389735" y="7.005515135836066" z="0.0" h="0.5409821775264512"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="14.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="337.4759530682508" y="8.576627481834397" z="0.0" h="0.5883346319751275"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="14.4">
+                                                                <Position>
+                                                                    <WorldPosition x="339.8732615221505" y="10.258360515284782" z="0.0" h="0.6343109705466018"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="14.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="342.18769174154176" y="12.041432750227031" z="0.0" h="0.6785249332557812"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="14.8">
+                                                                <Position>
+                                                                    <WorldPosition x="344.41532128059" y="13.923283564893806" z="0.0" h="0.7240372326087439"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="15.0">
+                                                                <Position>
+                                                                    <WorldPosition x="346.55188977497835" y="15.901350686183578" z="0.0" h="0.7689650576016678"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="15.200000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="348.5942629736819" y="17.971411726901255" z="0.0" h="0.8140132390533195"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="15.4">
+                                                                <Position>
+                                                                    <WorldPosition x="350.54293107975144" y="20.12291726471935" z="0.0" h="0.8502864906406054"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="15.600000000000001">
+                                                                <Position>
+                                                                    <WorldPosition x="352.4231699485045" y="22.324591949080816" z="0.0" h="0.873669290801709"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="15.8">
+                                                                <Position>
+                                                                    <WorldPosition x="354.2704463156807" y="24.566632020150003" z="0.0" h="0.8879164741074816"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="16.0">
+                                                                <Position>
+                                                                    <WorldPosition x="356.10640223819735" y="26.843636111321597" z="0.0" h="0.8985476275508287"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="16.2">
+                                                                <Position>
+                                                                    <WorldPosition x="357.94703226382813" y="29.16743458044443" z="0.0" h="0.9038117075472785"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="16.400000000000002">
+                                                                <Position>
+                                                                    <WorldPosition x="359.8047983553642" y="31.528672227348487" z="0.0" h="0.9037732181317698"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="16.6">
+                                                                <Position>
+                                                                    <WorldPosition x="361.6886184608245" y="33.92030686135533" z="0.0" h="0.9038618007767206"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="16.8">
+                                                                <Position>
+                                                                    <WorldPosition x="363.59414874305276" y="36.34575519860532" z="0.0" h="0.9065206449051536"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="17.0">
+                                                                <Position>
+                                                                    <WorldPosition x="365.52019531493596" y="38.805948549049454" z="0.0" h="0.906011042822657"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="17.2">
+                                                                <Position>
+                                                                    <WorldPosition x="367.4721945513221" y="41.29662357825236" z="0.0" h="0.907401441466635"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="17.400000000000002">
+                                                                <Position>
+                                                                    <WorldPosition x="369.4424726169047" y="43.82377937045366" z="0.0" h="0.9097409817980261"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="17.6">
+                                                                <Position>
+                                                                    <WorldPosition x="371.43451098357775" y="46.3846891817543" z="0.0" h="0.9104688685026079"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="17.8">
+                                                                <Position>
+                                                                    <WorldPosition x="373.4496199627408" y="48.97832876351567" z="0.0" h="0.9088147285278242"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="18.0">
+                                                                <Position>
+                                                                    <WorldPosition x="375.4959969536176" y="51.59831359283342" z="0.0" h="0.9049119566962068"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="18.2">
+                                                                <Position>
+                                                                    <WorldPosition x="377.5746897573742" y="54.2437966282889" z="0.0" h="0.905151311657416"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="18.400000000000002">
+                                                                <Position>
+                                                                    <WorldPosition x="379.6743656281619" y="56.923657352110055" z="0.0" h="0.9084260471719763"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="18.6">
+                                                                <Position>
+                                                                    <WorldPosition x="381.79366757948264" y="59.63894959987926" z="0.0" h="0.9064301233885744"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                            <Vertex time="18.8">
+                                                                <Position>
+                                                                    <WorldPosition x="383.9421364419907" y="62.38221312741548" z="0.0" h="0.9072412254404904"/>
+                                                                </Position>
+                                                            </Vertex>
+                                                        </Polyline>
+                                                    </Shape>
+                                                </Trajectory>
+                                            </TrajectoryRef>
+                                            <TimeReference>
+                                                <Timing domainAbsoluteRelative="absolute" scale="1.0" offset="0.0"/>
+                                            </TimeReference>
+                                            <TrajectoryFollowingMode followingMode="position"/>
+                                        </FollowTrajectoryAction>
+                                    </RoutingAction>
+                                </PrivateAction>
+                            </Action>
+                            <StartTrigger>
+                                <ConditionGroup>
+                                    <Condition name="start" delay="0.0" conditionEdge="none">
+                                        <ByValueCondition>
+                                            <SimulationTimeCondition value="0.0" rule="greaterThan"/>
+                                        </ByValueCondition>
+                                    </Condition>
+                                </ConditionGroup>
+                            </StartTrigger>
+                        </Event>
+                    </Maneuver>
+                </ManeuverGroup>
+                <StartTrigger>
+                    <ConditionGroup>
+                        <Condition name="act_start" delay="0.0" conditionEdge="none">
+                            <ByValueCondition>
+                                <SimulationTimeCondition value="0.0" rule="greaterThan"/>
+                            </ByValueCondition>
+                        </Condition>
+                    </ConditionGroup>
+                </StartTrigger>
+                <StopTrigger/>
+            </Act>
+        </Story>
+        <StopTrigger>
+            <ConditionGroup>
+                <Condition name="stop" delay="0.0" conditionEdge="none">
+                    <ByValueCondition>
+                        <SimulationTimeCondition value="18.900000000000002" rule="greaterThan"/>
+                    </ByValueCondition>
+                </Condition>
+            </ConditionGroup>
+        </StopTrigger>
+    </Storyboard>
+</OpenSCENARIO>

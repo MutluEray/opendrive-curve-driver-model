@@ -1,0 +1,10 @@
+scenariogeneration>=0.16
+numpy
+scipy
+pandas
+pyarrow
+matplotlib
+requests
+openpyxl
+boto3
+imageio-ffmpeg

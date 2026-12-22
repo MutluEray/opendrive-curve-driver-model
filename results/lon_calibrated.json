@@ -1,0 +1,8 @@
+{
+  "family": "M3",
+  "a0_median": 4.008022391147089,
+  "a0_logsd": 0.2959316584570952,
+  "b": 0.003335404039421125,
+  "v_des": 38.810754115461435,
+  "note": "fit on train curves, point-mass with superelevation; grid roads have e = 0"
+}

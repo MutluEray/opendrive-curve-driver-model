@@ -1,0 +1,23 @@
+subset 1500 of 24988 val scenarios; streamed 378 MB (~252 kB per scenario)
+lane ids recurring in >1 scenario: 8.2% of non-intersection lanes
+
+         curves  passes  curves_ge30_extrap
+bin                                        
+<50          12      18                   2
+50-100        8      12                   4
+100-200      11      12                   1
+200-400      11      16                   4
+400-800      18      19                   1
+>800       2868    3110                 220
+
+passes by city:
+city
+austin           854
+miami            644
+dearborn         521
+pittsburgh       507
+washington-dc    471
+palo-alto        190
+
+curves 50-800 m with >=30 passes (extrapolated to all val): 10 in 4 bins -> AV2 GATE FAIL
+NB extrapolation assumes recurring lane ids; check the recurrence line above.

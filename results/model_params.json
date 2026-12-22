@@ -1,0 +1,48 @@
+{
+  "lat": {
+    "k_f": 0.3,
+    "k_n": 3.0,
+    "k_I": 0.3,
+    "D_n": 6.2,
+    "T_f": 2.0,
+    "T_tp": 4.0,
+    "tau_far": 0.3,
+    "tau_noise": 0.5
+  },
+  "noise": {
+    "0.15": {
+      "sigma": 0.037050258247996876,
+      "sdlp": 0.15039257573997802,
+      "accepted": true
+    },
+    "0.2": {
+      "sigma": 0.049094606512667345,
+      "sdlp": 0.19937351928218008,
+      "accepted": true
+    },
+    "0.25": {
+      "sigma": 0.06158953768139524,
+      "sdlp": 0.250268181718084,
+      "accepted": true
+    }
+  },
+  "best_gain_on_grid_edge": true,
+  "lon_placeholder": {
+    "family": "M2",
+    "a0_median": 2.0,
+    "a0_logsd": 0.25,
+    "b": 0.02,
+    "v_des": 33.3,
+    "a_dec": 1.5,
+    "a_acc": 1.0,
+    "K_v": 1.0
+  },
+  "cfg": {
+    "dt": 0.05,
+    "wheelbase": 2.8,
+    "max_steer": 0.5,
+    "max_steer_rate": 0.5,
+    "seed": 0
+  },
+  "note": "gains chosen on synthetic tuning roads only; lon params are placeholders until step 4"
+}

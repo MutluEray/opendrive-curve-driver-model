@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OpenDRIVE>
+    <header name="R250_A35_w325_R" revMajor="1" revMinor="5" date="2026-12-22 09:45:08.942375" north="0.0" south="0.0" east="0.0" west="0.0"/>
+    <road rule="RHT" id="0" junction="-1" length="857.599540849362">
+        <link/>
+        <planView>
+            <geometry s="0" x="0" y="0" hdg="0" length="300.0">
+                <line/>
+            </geometry>
+            <geometry s="300.0" x="300.0" y="0.0" hdg="0" length="30.625">
+                <spiral curvStart="-1e-09" curvEnd="-0.004"/>
+            </geometry>
+            <geometry s="330.625" x="330.61351282653357" y="-0.6250931988758871" hdg="-0.061250015312499996" length="196.34954084936206">
+                <arc curvature="-0.004"/>
+            </geometry>
+            <geometry s="526.974540849362" x="502.57659238987344" y="-84.53189637224196" hdg="-0.8466481787099482" length="30.625">
+                <spiral curvStart="-0.004" curvEnd="-1e-09"/>
+            </geometry>
+            <geometry s="557.599540849362" x="521.9089697638178" y="-108.2771505119437" hdg="-0.9078981940224482" length="300.0">
+                <line/>
+            </geometry>
+        </planView>
+        <elevationProfile/>
+        <lateralProfile/>
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link/>
+                        <width a="3.25" b="0.0" c="0.0" d="0.0" sOffset="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2"/>
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2"/>
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link/>
+                        <width a="3.25" b="0.0" c="0.0" d="0.0" sOffset="0"/>
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2"/>
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+</OpenDRIVE>
